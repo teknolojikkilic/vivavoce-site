@@ -13,7 +13,7 @@ header{background:var(--k);color:var(--a);padding:1rem}
 h1{font:400 1.35rem/1.1 'Titan One',Figtree,sans-serif;color:var(--s);margin:0}h2{font-size:1.3rem;margin:0 0 .8rem}
 main.w{padding-top:1.5rem;padding-bottom:4rem}
 label{display:block;font-weight:600;margin:0 0 1rem}
-input{display:block;width:100%;margin-top:.3rem;padding:.75rem .9rem;font:inherit;color:inherit;background:#fff;border:2px solid var(--k);border-radius:10px}
+input,select{display:block;width:100%;margin-top:.3rem;padding:.75rem .9rem;font:inherit;color:inherit;background:#fff;border:2px solid var(--k);border-radius:10px}
 button{font:600 .95rem/1 Figtree,sans-serif;padding:.8rem 1.2rem;border:2px solid var(--k);border-radius:99px;background:var(--k);color:var(--a);cursor:pointer}
 button.g{background:none;color:var(--k)}header button.g{color:var(--a);border-color:var(--a)}button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--v);outline-offset:2px}
@@ -24,6 +24,8 @@ nav{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.6rem}nav button{backgr
 .satir img,.satir video{width:84px;height:84px;object-fit:cover;border-radius:10px;background:var(--k);flex:none}
 .not{font-size:.92rem;max-width:40rem}section form{margin-bottom:2rem}#mesaj{position:sticky;top:0;z-index:2;background:var(--s);padding:.8rem 1rem;font-weight:600;text-align:center}#mesaj.kotu{background:#a3123a;color:#fff}
 progress{width:100%;margin-bottom:1rem;accent-color:var(--v)}
+.rozet{display:inline-block;background:var(--s);color:var(--k);font-weight:600;font-size:.78rem;padding:.2rem .55rem;border-radius:99px;margin-right:.4rem}
+.aksiyon-satir{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
 @media(max-width:560px){.satir{align-items:flex-start}.d{flex-direction:column}}
 </style></head><body>
 <header><div class="w"><h1>Yönetim paneli</h1><button class="g" id="cikis" hidden>Çıkış yap</button></div></header>
@@ -36,18 +38,37 @@ progress{width:100%;margin-bottom:1rem;accent-color:var(--v)}
 <label>Yeni şifre tekrar<input name="tekrar" type="password" required autocomplete="new-password"></label><button>Şifreyi kaydet</button></form>
 <form id="giris" class="kutu" hidden><h2>Giriş</h2><label>Şifre<input name="sifre" type="password" required autocomplete="current-password"></label><button>Giriş yap</button></form>
 <div id="panel" hidden>
-<nav><button data-s="istekler" aria-pressed="true">Şarkı istekleri</button><button data-s="medya" aria-pressed="false">Video ve fotoğraf</button><button data-s="sifre" aria-pressed="false">Şifre</button></nav>
+<nav>
+  <button data-s="istekler" aria-pressed="true">Şarkı istekleri</button>
+  <button data-s="medya" aria-pressed="false">Video ve fotoğraf</button>
+  <button data-s="program" aria-pressed="false">Konser zamanları</button>
+  <button data-s="sifre" aria-pressed="false">Şifre</button>
+</nav>
 <section id="s-istekler"><h2>Şarkı istekleri</h2><div id="istekl"></div></section>
 <section id="s-medya" hidden>
 <h2>YouTube videosu ekle</h2><form id="yt" class="kutu"><label>YouTube linki<input name="adres" required maxlength="300" inputmode="url" placeholder="https://youtube.com/…"></label><label>Videonun adı<input name="baslik" required maxlength="100"></label><button>Siteye ekle</button></form>
 <h2>Dosya yükle</h2><form id="yk" class="kutu"><label>Video ya da fotoğraf<input name="dosya" type="file" required accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp"></label><label>Adı<input name="baslik" required maxlength="100"></label><progress id="ilerleme" max="1" value="0" hidden></progress><button>Yükle ve yayınla</button></form>
 <p class="not">Video en fazla 100 MB. Ücretsiz depoda ayda 5 GB izlenme hakkı var, uzun ve çok izlenecek videoları YouTube linkiyle ekle.</p>
 <h2>Panelden eklenenler</h2><div id="medyal"></div></section>
+<section id="s-program" hidden>
+<h2>Konser ve prova zamanları</h2>
+<form id="progForm" class="kutu">
+  <label>Etkinlik adı<input name="baslik" required maxlength="80" placeholder="Örn. Bahar Konseri"></label>
+  <label>Tür<select name="tur"><option value="Konser">Konser</option><option value="Prova">Prova</option></select></label>
+  <label>Tarih / saat<input name="tarih" required maxlength="60" placeholder="Örn. 18 Nisan 19:30"></label>
+  <div class="aksiyon-satir">
+    <button type="submit">Zamanı kaydet</button>
+    <button type="button" class="g" id="progVarsayilan">Varsayılana dön</button>
+  </div>
+</form>
+<p class="not">Sunucuda program ucu yoksa değişiklikler bu tarayıcıda (localStorage) saklanır.</p>
+<h2>Kayıtlı zamanlar</h2><div id="programl"></div>
+</section>
 <section id="s-sifre" hidden><h2>Şifreyi değiştir</h2><form id="sf" class="kutu"><label>Şu anki şifre<input name="eski" type="password" required autocomplete="current-password"></label><label>Yeni şifre (en az 8 karakter)<input name="yeni" type="password" required minlength="8" maxlength="200" autocomplete="new-password"></label><label>Yeni şifre tekrar<input name="tekrar" type="password" required autocomplete="new-password"></label><button>Değiştir</button></form><p class="not">Değiştirince diğer cihazlardaki oturumlar kapanır.</p></section>
 </div></main>
 <script src="/api.js"></script>
 <script>
-const $=i=>document.getElementById(i),A='vv_panel';let tk='';try{tk=localStorage[A]||''}catch{}
+const $=i=>document.getElementById(i),A='vv_panel',P_KEY='vv_program_v1';let tk='';try{tk=localStorage[A]||''}catch{}
 const tut=t=>{tk=t;try{t?localStorage[A]=t:localStorage.removeItem(A)}catch{}};
 let zm;const de=(m,k)=>{const e=$('mesaj');e.textContent=m;e.className=k?'kotu':'';e.hidden=false;clearTimeout(zm);zm=setTimeout(()=>e.hidden=true,k?7000:3500)};
 const iste=async(p,b)=>{try{return await vvApi(p,b,tk)}catch(e){if(e.kod===401&&p!=='giris'){tut('');ekran('giris')}throw e}};
@@ -57,11 +78,50 @@ const form=(id,is)=>{$(id).onsubmit=async e=>{e.preventDefault();const f=e.targe
 const dugme=(x,is)=>{const b=el('button',x,'g');b.type='button';b.onclick=async()=>{b.disabled=true;try{await is()}catch(e){de(e.message,1)}b.disabled=false};return b};
 const ayni=(a,b)=>{if(a.value!==b.value)throw Error('İki şifre aynı değil.')};
 const ac=async()=>{await istekler();ekran('panel')};
+
+const VARSAYILAN_PROGRAM=[
+  {id:'p1',tur:'Konser',baslik:'Sıradaki Konser',tarih:'Tarih eklenecek'},
+  {id:'p2',tur:'Prova',baslik:'Hafta İçi Prova',tarih:'Tarih eklenecek'},
+  {id:'p3',tur:'Prova',baslik:'Cumartesi Prova',tarih:'Tarih eklenecek'}
+];
+const yerelProgOku=()=>{try{const d=JSON.parse(localStorage.getItem(P_KEY));return Array.isArray(d)&&d.length?d:VARSAYILAN_PROGRAM.slice()}catch{return VARSAYILAN_PROGRAM.slice()}};
+const yerelProgYaz=l=>{try{localStorage.setItem(P_KEY,JSON.stringify(l))}catch{}};
+
 const istekler=async()=>{const l=await iste('istekler'),y=l.filter(i=>!i.okundu).length;document.querySelector('[data-s=istekler]').textContent='Şarkı istekleri'+(y?' ('+y+' yeni)':'');
 $('istekl').replaceChildren(...(l.length?l.map(i=>{const r=el('div',null,'satir'+(i.okundu?'':' yeni')),t=el('div');t.append(el('b',i.sarki),el('small',[i.sanatci,i.ad&&'İsteyen: '+i.ad,new Date(i.zaman).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})].filter(Boolean).join(' · ')));
 const d=el('div',null,'d');d.append(dugme(i.okundu?'Yeni yap':'Okundu',async()=>{await iste('istek-okundu',{id:i.id,okundu:!i.okundu});await istekler()}),dugme('Sil',async()=>{if(confirm('Bu istek silinsin mi?')){await iste('istek-sil',{id:i.id});await istekler()}}));r.append(t,d);return r}):[el('p','Henüz istek yok. Sitedeki formdan gelenler burada görünecek.')]))};
+
 const medya=async()=>{const l=await iste('medya');$('medyal').replaceChildren(...(l.length?l.map(m=>{const r=el('div',null,'satir'),o=el(m.tur==='video'?'video':'img');if(m.tur==='video'){o.preload='metadata';o.muted=true}else{o.alt='';o.loading='lazy'}o.src=m.tur==='youtube'?'https://i.ytimg.com/vi/'+m.kaynak+'/mqdefault.jpg':m.kaynak;
 const t=el('div');t.append(el('b',m.baslik||'(adsız)'),el('small',{youtube:'YouTube',video:'Yüklenen video',foto:'Fotoğraf'}[m.tur]));const d=el('div',null,'d');d.append(dugme('Adını değiştir',async()=>{const y=prompt('Yeni adı:',m.baslik);if(y!==null){await iste('medya-duzenle',{id:m.id,baslik:y});await medya()}}),dugme('Sil',async()=>{if(confirm('Siteden silinsin mi? Geri alınamaz.')){await iste('medya-sil',{id:m.id});await medya();de('Silindi.')}}));r.append(o,t,d);return r}):[el('p','Panelden eklenmiş bir şey yok.')]))};
+
+const programYukle=async()=>{
+  let l;
+  try{const r=await iste('program');l=Array.isArray(r)?r:yerelProgOku();yerelProgYaz(l)}
+  catch{l=yerelProgOku()}
+  $('programl').replaceChildren(...(l.length?l.map((item,idx)=>{
+    const r=el('div',null,'satir'),t=el('div'),roz=el('span',item.tur||'Konser','rozet');
+    t.append(roz,el('b',item.baslik||'(adsız)'),el('small',item.tarih||'Tarih belirtilmedi'));
+    const d=el('div',null,'d');
+    d.append(
+      dugme('Düzenle',async()=>{
+        const yeniTarih=prompt('Yeni tarih / saat:',item.tarih||'');
+        if(yeniTarih===null)return;
+        const guncel={...item,tarih:yeniTarih.trim()||item.tarih};
+        try{await iste('program-kaydet',guncel)}
+        catch{const k=yerelProgOku();k[idx]=guncel;yerelProgYaz(k)}
+        await programYukle();de('Zaman güncellendi.')
+      }),
+      dugme('Sil',async()=>{
+        if(!confirm('Bu zaman silinsin mi?'))return;
+        try{await iste('program-sil',{id:item.id})}
+        catch{const k=yerelProgOku().filter((_,i)=>i!==idx);yerelProgYaz(k.length?k:VARSAYILAN_PROGRAM)}
+        await programYukle();de('Silindi.')
+      })
+    );
+    r.append(t,d);return r
+  }):[el('p','Henüz konser veya prova zamanı eklenmemiş.')]));
+};
+
 const kucult=async f=>{if(!f.type.startsWith('image/'))return f;const b=await createImageBitmap(f),o=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*o);c.height=Math.round(b.height*o);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return new Promise((t,h)=>c.toBlob(y=>y?t(y):h(Error('Fotoğraf okunamadı.')),'image/jpeg',.85))};
 const gonder=(u,f)=>new Promise((t,h)=>{const x=new XMLHttpRequest;x.open('PUT',u);x.setRequestHeader('content-type',f.type);x.upload.onprogress=e=>{$('ilerleme').value=e.loaded/e.total};x.onload=()=>x.status<300?t():h(Error('Yükleme olmadı, tekrar dene.'));x.onerror=()=>h(Error('Bağlantı koptu, tekrar dene.'));x.send(f)});
 form('kur',async f=>{ayni(f.sifre,f.tekrar);tut((await iste('kur',{kod:f.kod.value,sifre:f.sifre.value})).token);await ac();de('Şifren kaydedildi.')});
@@ -69,7 +129,20 @@ form('giris',async(f,o)=>{tut((await iste('giris',{sifre:f.sifre.value})).token)
 form('sf',async(f,o)=>{ayni(f.yeni,f.tekrar);tut((await iste('sifre',{eski:f.eski.value,yeni:f.yeni.value})).token);o.reset();de('Şifre değişti.')});
 form('yt',async(f,o)=>{await iste('youtube',{adres:f.adres.value,baslik:f.baslik.value});o.reset();await medya();de('Siteye eklendi.')});
 form('yk',async(f,o)=>{const i=$('ilerleme');i.value=0;i.hidden=false;try{const d=await kucult(f.dosya.files[0]),y=await iste('yukle',{tip:d.type,boyut:d.size,baslik:f.baslik.value});try{await gonder(y.adres,d)}catch(e){await iste('medya-sil',{id:y.id}).catch(()=>{});throw e}await iste('hazir',{id:y.id});o.reset();await medya();de('Yüklendi, sitede yayında.')}finally{i.hidden=true}});
-document.querySelectorAll('nav button').forEach(b=>b.onclick=async()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));for(const s of['istekler','medya','sifre'])$('s-'+s).hidden=s!==b.dataset.s;try{if(b.dataset.s==='medya')await medya();if(b.dataset.s==='istekler')await istekler()}catch(e){de(e.message,1)}});
+
+form('progForm',async(f,o)=>{
+  const kayit={id:String(Date.now()),tur:f.tur.value,baslik:f.baslik.value.trim(),tarih:f.tarih.value.trim()};
+  try{await iste('program-kaydet',kayit)}
+  catch{const l=yerelProgOku();l.unshift(kayit);yerelProgYaz(l.slice(0,30))}
+  o.reset();await programYukle();de('Zaman kaydedildi.')
+});
+$('progVarsayilan').onclick=async()=>{
+  if(!confirm('Varsayılan program listesine dönülsün mü?'))return;
+  yerelProgYaz(VARSAYILAN_PROGRAM);
+  await programYukle();de('Varsayılan program yüklendi.')
+};
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=async()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));for(const s of['istekler','medya','program','sifre'])$('s-'+s).hidden=s!==b.dataset.s;try{if(b.dataset.s==='medya')await medya();if(b.dataset.s==='istekler')await istekler();if(b.dataset.s==='program')await programYukle()}catch(e){de(e.message,1)}});
 $('cikis').onclick=async()=>{await iste('cikis').catch(()=>{});tut('');ekran('giris')};
 (async()=>{try{if(tk)return await ac();ekran((await iste('durum')).kurulu?'giris':'kur')}catch(e){if(e.kod!==401){$('bekle').textContent=e.message+' Sayfayı yenile.'}}})();
 </script></body></html>
