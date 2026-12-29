@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yönetim paneli | Viva Voce</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#4a1230">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Titan+One&display=swap" rel="stylesheet">
+<style>
+:root{--v:#8e2a5b;--k:#4a1230;--s:#f6c927;--a:#fff4e2}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--a);color:var(--k);font:400 1rem/1.5 Figtree,system-ui,sans-serif}
+header{background:var(--k);color:var(--a);padding:1rem}
+.w{max-width:52rem;margin:auto;padding:0 1rem}header .w{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:0}
+h1{font:400 1.35rem/1.1 'Titan One',Figtree,sans-serif;color:var(--s);margin:0}h2{font-size:1.3rem;margin:0 0 .8rem}
+main{padding-top:1.5rem;padding-bottom:4rem}
+label{display:block;font-weight:600;margin:0 0 1rem}
+input{display:block;width:100%;margin-top:.3rem;padding:.75rem .9rem;font:inherit;color:inherit;background:#fff;border:2px solid var(--k);border-radius:10px}
+button{font:600 .95rem/1 Figtree,sans-serif;padding:.8rem 1.2rem;border:2px solid var(--k);border-radius:99px;background:var(--k);color:var(--a);cursor:pointer}
+button.g{background:none;color:var(--k)}header button.g{color:var(--a);border-color:var(--a)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.6rem}nav button{background:none;color:var(--k)}nav [aria-pressed=true]{background:var(--s)}
+.kutu{max-width:26rem}.satir{display:flex;gap:1rem;align-items:center;justify-content:space-between;padding:.9rem 0;border-top:1px solid #4a123033}
+.satir>div:first-child{min-width:0;overflow-wrap:anywhere;flex:1}.satir small{display:block;opacity:.8}.yeni b:after{content:"yeni";margin-left:.5rem;padding:.1rem .5rem;border-radius:99px;background:var(--s);font-size:.78rem}
+.d{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:flex-end}.d button{padding:.55rem .85rem;font-size:.85rem}
+.satir img,.satir video{width:84px;height:84px;object-fit:cover;border-radius:10px;background:var(--k);flex:none}
+.not{font-size:.92rem;max-width:40rem}section form{margin-bottom:2rem}#mesaj{position:sticky;top:0;z-index:2;background:var(--s);padding:.8rem 1rem;font-weight:600;text-align:center}#mesaj.kotu{background:#a3123a;color:#fff}
+progress{width:100%;margin-bottom:1rem;accent-color:var(--v)}
+@media(max-width:560px){.satir{align-items:flex-start}.d{flex-direction:column}}
+</style></head><body>
+<header><div class="w"><h1>Yönetim paneli</h1><button class="g" id="cikis" hidden>Çıkış yap</button></div></header>
+<div id="mesaj" role="status" hidden></div>
+<main class="w">
+<p id="bekle">Yükleniyor…</p>
+<form id="kur" class="kutu" hidden><h2>İlk kurulum</h2><p>Panel şifresini şimdi sen belirliyorsun. Kurulum kodu bir kez çalışır.</p>
+<label>Kurulum kodu<input name="kod" required autocomplete="off" autocapitalize="characters"></label>
+<label>Yeni şifre (en az 8 karakter)<input name="sifre" type="password" required minlength="8" maxlength="200" autocomplete="new-password"></label>
+<label>Yeni şifre tekrar<input name="tekrar" type="password" required autocomplete="new-password"></label><button>Şifreyi kaydet</button></form>
+<form id="giris" class="kutu" hidden><h2>Giriş</h2><label>Şifre<input name="sifre" type="password" required autocomplete="current-password"></label><button>Giriş yap</button></form>
+<div id="panel" hidden>
+<nav><button data-s="istekler" aria-pressed="true">Şarkı istekleri</button><button data-s="medya" aria-pressed="false">Video ve fotoğraf</button><button data-s="sifre" aria-pressed="false">Şifre</button></nav>
+<section id="s-istekler"><h2>Şarkı istekleri</h2><div id="istekl"></div></section>
+<section id="s-medya" hidden>
+<h2>YouTube videosu ekle</h2><form id="yt" class="kutu"><label>YouTube linki<input name="adres" required maxlength="300" inputmode="url" placeholder="https://youtube.com/…"></label><label>Videonun adı<input name="baslik" required maxlength="100"></label><button>Siteye ekle</button></form>
+<h2>Dosya yükle</h2><form id="yk" class="kutu"><label>Video ya da fotoğraf<input name="dosya" type="file" required accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp"></label><label>Adı<input name="baslik" required maxlength="100"></label><progress id="ilerleme" max="1" value="0" hidden></progress><button>Yükle ve yayınla</button></form>
+<p class="not">Video en fazla 100 MB. Ücretsiz depoda ayda 5 GB izlenme hakkı var, uzun ve çok izlenecek videoları YouTube linkiyle ekle.</p>
+<h2>Panelden eklenenler</h2><div id="medyal"></div></section>
+<section id="s-sifre" hidden><h2>Şifreyi değiştir</h2><form id="sf" class="kutu"><label>Şu anki şifre<input name="eski" type="password" required autocomplete="current-password"></label><label>Yeni şifre (en az 8 karakter)<input name="yeni" type="password" required minlength="8" maxlength="200" autocomplete="new-password"></label><label>Yeni şifre tekrar<input name="tekrar" type="password" required autocomplete="new-password"></label><button>Değiştir</button></form><p class="not">Değiştirince diğer cihazlardaki oturumlar kapanır.</p></section>
+</div></main>
+<script src="/api.js"></script>
+<script>
+const $=i=>document.getElementById(i),A='vv_panel';let tk='';try{tk=localStorage[A]||''}catch{}
+const tut=t=>{tk=t;try{t?localStorage[A]=t:localStorage.removeItem(A)}catch{}};
+let zm;const de=(m,k)=>{const e=$('mesaj');e.textContent=m;e.className=k?'kotu':'';e.hidden=false;clearTimeout(zm);zm=setTimeout(()=>e.hidden=true,k?7000:3500)};
+const iste=async(p,b)=>{try{return await vvApi(p,b,tk)}catch(e){if(e.kod===401&&p!=='giris'){tut('');ekran('giris')}throw e}};
+const ekran=x=>{for(const i of['bekle','kur','giris','panel'])$(i).hidden=i!==x;$('cikis').hidden=x!=='panel'};
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const form=(id,is)=>{$(id).onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;try{await is(f.elements,f)}catch(x){de(x.message,1)}b.disabled=false}};
+const dugme=(x,is)=>{const b=el('button',x,'g');b.type='button';b.onclick=async()=>{b.disabled=true;try{await is()}catch(e){de(e.message,1)}b.disabled=false};return b};
+const ayni=(a,b)=>{if(a.value!==b.value)throw Error('İki şifre aynı değil.')};
+const ac=async()=>{await istekler();ekran('panel')};
+const istekler=async()=>{const l=await iste('istekler'),y=l.filter(i=>!i.okundu).length;document.querySelector('[data-s=istekler]').textContent='Şarkı istekleri'+(y?' ('+y+' yeni)':'');
+$('istekl').replaceChildren(...(l.length?l.map(i=>{const r=el('div',null,'satir'+(i.okundu?'':' yeni')),t=el('div');t.append(el('b',i.sarki),el('small',[i.sanatci,i.ad&&'İsteyen: '+i.ad,new Date(i.zaman).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})].filter(Boolean).join(' · ')));
+const d=el('div',null,'d');d.append(dugme(i.okundu?'Yeni yap':'Okundu',async()=>{await iste('istek-okundu',{id:i.id,okundu:!i.okundu});await istekler()}),dugme('Sil',async()=>{if(confirm('Bu istek silinsin mi?')){await iste('istek-sil',{id:i.id});await istekler()}}));r.append(t,d);return r}):[el('p','Henüz istek yok. Sitedeki formdan gelenler burada görünecek.')]))};
+const medya=async()=>{const l=await iste('medya');$('medyal').replaceChildren(...(l.length?l.map(m=>{const r=el('div',null,'satir'),o=el(m.tur==='video'?'video':'img');if(m.tur==='video'){o.preload='metadata';o.muted=true}else{o.alt='';o.loading='lazy'}o.src=m.tur==='youtube'?'https://i.ytimg.com/vi/'+m.kaynak+'/mqdefault.jpg':m.kaynak;
+const t=el('div');t.append(el('b',m.baslik||'(adsız)'),el('small',{youtube:'YouTube',video:'Yüklenen video',foto:'Fotoğraf'}[m.tur]));const d=el('div',null,'d');d.append(dugme('Adını değiştir',async()=>{const y=prompt('Yeni adı:',m.baslik);if(y!==null){await iste('medya-duzenle',{id:m.id,baslik:y});await medya()}}),dugme('Sil',async()=>{if(confirm('Siteden silinsin mi? Geri alınamaz.')){await iste('medya-sil',{id:m.id});await medya();de('Silindi.')}}));r.append(o,t,d);return r}):[el('p','Panelden eklenmiş bir şey yok.')]))};
+const kucult=async f=>{if(!f.type.startsWith('image/'))return f;const b=await createImageBitmap(f),o=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*o);c.height=Math.round(b.height*o);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return new Promise((t,h)=>c.toBlob(y=>y?t(y):h(Error('Fotoğraf okunamadı.')),'image/jpeg',.85))};
+const gonder=(u,f)=>new Promise((t,h)=>{const x=new XMLHttpRequest;x.open('PUT',u);x.setRequestHeader('content-type',f.type);x.upload.onprogress=e=>{$('ilerleme').value=e.loaded/e.total};x.onload=()=>x.status<300?t():h(Error('Yükleme olmadı, tekrar dene.'));x.onerror=()=>h(Error('Bağlantı koptu, tekrar dene.'));x.send(f)});
+form('kur',async f=>{ayni(f.sifre,f.tekrar);tut((await iste('kur',{kod:f.kod.value,sifre:f.sifre.value})).token);await ac();de('Şifren kaydedildi.')});
+form('giris',async(f,o)=>{tut((await iste('giris',{sifre:f.sifre.value})).token);o.reset();await ac()});
+form('sf',async(f,o)=>{ayni(f.yeni,f.tekrar);tut((await iste('sifre',{eski:f.eski.value,yeni:f.yeni.value})).token);o.reset();de('Şifre değişti.')});
+form('yt',async(f,o)=>{await iste('youtube',{adres:f.adres.value,baslik:f.baslik.value});o.reset();await medya();de('Siteye eklendi.')});
+form('yk',async(f,o)=>{const i=$('ilerleme');i.value=0;i.hidden=false;try{const d=await kucult(f.dosya.files[0]),y=await iste('yukle',{tip:d.type,boyut:d.size,baslik:f.baslik.value});try{await gonder(y.adres,d)}catch(e){await iste('medya-sil',{id:y.id}).catch(()=>{});throw e}await iste('hazir',{id:y.id});o.reset();await medya();de('Yüklendi, sitede yayında.')}finally{i.hidden=true}});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=async()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));for(const s of['istekler','medya','sifre'])$('s-'+s).hidden=s!==b.dataset.s;try{if(b.dataset.s==='medya')await medya();if(b.dataset.s==='istekler')await istekler()}catch(e){de(e.message,1)}});
+$('cikis').onclick=async()=>{await iste('cikis').catch(()=>{});tut('');ekran('giris')};
+(async()=>{try{if(tk)return await ac();ekran((await iste('durum')).kurulu?'giris':'kur')}catch(e){if(e.kod!==401){$('bekle').textContent=e.message+' Sayfayı yenile.'}}})();
+</script></body></html>
