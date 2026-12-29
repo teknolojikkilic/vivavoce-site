@@ -39,17 +39,17 @@ figcaption{font-weight:600;padding:.7rem .2rem 0}
 @media(max-width:760px){.r{grid-template-columns:1fr 1fr}.p i{scale:.8}}
 .ig{padding:4.5rem 0;text-align:center}
 .ig p{margin:0 auto 1.5rem;max-width:30rem}
-.is{background:var(--s);color:var(--k);padding:4.5rem 0}
+.is{background:var(--a);color:var(--k);padding:4.5rem 0}
 .is form{display:grid;grid-template-columns:1fr 1fr;gap:1rem;max-width:44rem}
 .is label{font-weight:600;display:block}
 .is label.t{grid-column:1/-1}
-.is input{display:block;width:100%;margin-top:.35rem;padding:.8rem 1rem;font:inherit;color:var(--k);background:var(--a);border:2px solid var(--k);border-radius:12px}
+.is input{display:block;width:100%;margin-top:.35rem;padding:.8rem 1rem;font:inherit;color:var(--k);background:#fff;border:2px solid var(--k);border-radius:12px}
 .is button{grid-column:1/-1;justify-self:start;font:inherit;font-weight:600;padding:.8rem 1.5rem;border:0;border-radius:99px;background:var(--k);color:var(--a);cursor:pointer}
 .is button:hover{background:var(--v)}
 .is :focus-visible{outline-color:var(--v)}
 .is .g{max-width:44rem;margin:0 0 1.5rem}
 #sonuc{max-width:44rem;margin-top:1.4rem}
-#sonuc q{display:block;margin:.6rem 0;padding:.9rem 1rem;background:var(--a);border-radius:12px;quotes:none;overflow-wrap:anywhere}
+#sonuc q{display:block;margin:.6rem 0;padding:.9rem 1rem;background:#fff;border-radius:12px;quotes:none;overflow-wrap:anywhere}
 @media(max-width:560px){.is form{grid-template-columns:1fr}}
 footer{background:var(--k);text-align:center;padding:1.6rem 1.25rem;font-size:.95rem}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -67,15 +67,15 @@ footer{background:var(--k);text-align:center;padding:1.6rem 1.25rem;font-size:.9
 <figure class="c"><button class="p" data-v="clHcqxOk9GA" aria-label="Oynat: Aman Ey Aman Of"><img loading="lazy" src="https://i.ytimg.com/vi/clHcqxOk9GA/oardefault.jpg" alt=""><i></i></button><figcaption>Aman Ey Aman Of, ilk prova</figcaption></figure>
 <figure class="c"><button class="p" data-v="dvlxsFP507w" aria-label="Oynat: Başa Sar"><img loading="lazy" src="https://i.ytimg.com/vi/dvlxsFP507w/oardefault.jpg" alt=""><i></i></button><figcaption>Başa Sar</figcaption></figure>
 </div></div></section>
-<section class="ig"><div class="w"><h2>Bizi takip edin</h2><p>Yeni fotoğraflar ve videolar Instagram'da. Bize oradan da yazabilirsiniz.</p>
-<a class="b d" href="https://www.instagram.com/vivavocechildrenschoir/">@vivavocechildrenschoir</a><a class="b" href="https://www.youtube.com/@vivavocechildrenschoir">YouTube kanalı</a></div></section>
-<section class="is" id="istek"><div class="w"><h2>İstek şarkı</h2>
+<section class="is" id="istek"><div class="w"><h2>Bizden şarkı isteyin</h2>
 <p class="g">Hangi şarkıyı bizden dinlemek istersiniz? Yazın, isteğinizi Instagram'dan bize gönderin.</p>
 <form id="istekf"><label class="t">Şarkı adı<input name="sarki" required maxlength="80" autocomplete="off"></label>
 <label>Söyleyen (isteğe bağlı)<input name="kim" maxlength="80" autocomplete="off"></label>
 <label>Adınız (isteğe bağlı)<input name="ad" maxlength="40" autocomplete="given-name"></label>
 <button>Mesajı kopyala ve Instagram'ı aç</button></form>
 <div id="sonuc" role="status"></div></div></section>
+<section class="ig"><div class="w"><h2>Bizi takip edin</h2><p>Yeni fotoğraflar ve videolar Instagram'da. Bize oradan da yazabilirsiniz.</p>
+<a class="b d" href="https://www.instagram.com/vivavocechildrenschoir/">@vivavocechildrenschoir</a><a class="b" href="https://www.youtube.com/@vivavocechildrenschoir">YouTube kanalı</a></div></section>
 <footer>Viva Voce Çocuk Korosu</footer>
 <script>
 document.querySelectorAll('.p').forEach(function(b){b.addEventListener('click',function(){var d=document.createElement('div');d.className='p';var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+b.dataset.v+'?autoplay=1&playsinline=1&rel=0';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.title=b.getAttribute('aria-label').replace('Oynat: ','');d.appendChild(f);b.replaceWith(d);f.focus()})});
