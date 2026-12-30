@@ -50,8 +50,17 @@
     .is button{justify-self:start;margin:0;background:var(--k);border-color:var(--k);color:var(--a)}.is :focus-visible,.yon :focus-visible{outline-color:var(--v)}#istekDurum{font-weight:600}
     .yon{border-top:2px solid rgba(74,18,48,.15)}.yon .b{border-color:var(--k)}
     .yv{width:100%;aspect-ratio:9/16;object-fit:contain;background:var(--k);border-radius:18px;display:block}.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1rem}.yf{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;display:block}
+    #adminPanel{margin:2rem auto 0;max-width:42rem;background:var(--k);color:var(--a);border-radius:18px;padding:1.5rem;text-align:left}
+    #adminPanel form{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.8rem}
+    #adminPanel label{font-weight:600;font-size:.92rem;display:block}
+    #adminPanel input,#adminPanel select{width:100%;margin-top:.3rem;padding:.72rem .9rem;border-radius:12px;border:2px solid var(--s);background:#fff;color:var(--k);font:inherit}
+    .admin-liste{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:.55rem}
+    .admin-liste li{background:var(--v);border-radius:12px;padding:.7rem .9rem;display:flex;justify-content:space-between;gap:.6rem;align-items:center}
+    .sil{background:var(--s);color:var(--k);border:0;border-radius:99px;padding:.35rem .8rem;font:600 .85rem/1 Figtree,sans-serif;cursor:pointer}
+    [hidden]{display:none!important}#varsayilanBtn{background:none;color:var(--a)}
+    #adminPanel :focus-visible{outline-color:var(--a)}#adminPanel .b{border-color:var(--s)}#panelDurum{font-weight:600;margin:.9rem 0 0;max-width:none}.panel-git{margin-top:1.4rem;padding-top:1.2rem;border-top:2px solid var(--v);text-align:center}
     #logoTetik,#footerTetik{cursor:default;touch-action:manipulation}#footerTetik{padding:.6rem}
-    @media(max-width:560px){.is form{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.logo .st{animation:none}}
+    @media(max-width:560px){#adminPanel form,.is form{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.logo .st{animation:none}}
     footer{background:var(--k);text-align:center;padding:1.6rem 1.25rem;font-size:.95rem}
     #footerTetik{margin:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none}
   </style>
@@ -83,6 +92,28 @@
       <p>Mesajı panoya kopyalayıp doğrudan Instagram mesaj sayfasına yönlendirir.</p>
       <button class="b d" id="kopyalaYonlendirBtn" type="button">Kopyala ve Sayfaya Git</button>
       <div id="durum" aria-live="polite"></div>
+
+      <div id="adminPanel" hidden tabindex="-1">
+        <span class="etiket">Konser Zamanları Yönetimi</span>
+        <form id="girisForm" hidden>
+          <label class="tam">Panel şifresi<input name="sifre" type="password" required autocomplete="current-password"></label>
+          <div class="tam"><button class="b d" type="submit">Giriş yap</button></div>
+        </form>
+        <div id="programYonet" hidden>
+          <form id="programForm">
+            <label>Etkinlik Adı<input name="baslik" type="text" required maxlength="80" placeholder="Örn. Bahar Konseri"></label>
+            <label>Tür<select name="tur"><option value="Konser">Konser</option><option value="Prova">Prova</option></select></label>
+            <label class="tam">Tarih / Saat<input name="tarih" type="text" required maxlength="60" placeholder="Örn. 18 Nisan 19:30"></label>
+            <div class="tam">
+              <button class="b d" type="submit">Zamanı Kaydet</button>
+              <button class="b" type="button" id="varsayilanBtn">Varsayılana Dön</button>
+            </div>
+          </form>
+          <ul class="admin-liste" id="adminListe"></ul>
+        </div>
+        <p id="panelDurum" role="status"></p>
+        <div class="panel-git"><a class="b d" href="/yonetimpanel">Yönetim paneli</a></div>
+      </div>
     </div></section>
   </main>
 
@@ -188,6 +219,58 @@
       }
     }).catch(() => {});
 
+    // Dokunuşla açılan hızlı panel. Şifre ve kayıtlar /yonetimpanel ile ortak.
+    const adminPanel = document.getElementById('adminPanel'), girisForm = document.getElementById('girisForm');
+    const programForm = document.getElementById('programForm'), panelDurum = document.getElementById('panelDurum');
+    let anahtar = '';
+    const anahtarYaz = t => { anahtar = t; try { t ? localStorage.setItem('vv_panel', t) : localStorage.removeItem('vv_panel'); } catch {} };
+    const girisliMi = g => { girisForm.hidden = g; document.getElementById('programYonet').hidden = !g; };
+    async function panelIste(yol, veri) {
+      try { return await vvApi(yol, veri, anahtar); }
+      catch (e) { if (e.kod === 401 && yol !== 'giris') { anahtarYaz(''); girisliMi(false); } throw e; }
+    }
+    async function yap(btn, is) {
+      btn.disabled = true; panelDurum.textContent = '';
+      try { panelDurum.textContent = await is() || ''; } catch (e) { panelDurum.textContent = e.message; }
+      btn.disabled = false;
+    }
+    async function panelListe() {
+      const l = await vvApi('program');
+      programCiz(l.length ? l : VARSAYILAN_PROGRAM);
+      document.getElementById('adminListe').replaceChildren(...l.map(item => {
+        const li = document.createElement('li'), s = document.createElement('span'), sil = document.createElement('button');
+        s.textContent = item.tur + ': ' + item.baslik + ' — ' + item.tarih;
+        sil.type = 'button'; sil.className = 'sil'; sil.textContent = 'Sil';
+        sil.onclick = () => { if (confirm('Bu zaman silinsin mi?')) yap(sil, async () => { await panelIste('program-sil', { id: item.id }); await panelListe(); return 'Silindi.'; }); };
+        li.append(s, sil);
+        return li;
+      }));
+    }
+    async function panelAc() {
+      try { anahtar = localStorage.getItem('vv_panel') || ''; } catch {}
+      adminPanel.hidden = false;
+      adminPanel.scrollIntoView({ block: 'center' }); adminPanel.focus({ preventScroll: true });
+      try {
+        if (anahtar) { await panelIste('istekler'); girisliMi(true); return await panelListe(); }
+        if ((await vvApi('durum')).kurulu) girisliMi(false);
+        else panelDurum.textContent = 'Önce aşağıdaki butondan yönetim panelinin şifresini belirleyin.';
+      } catch (e) { panelDurum.textContent = e.message; }
+    }
+    girisForm.addEventListener('submit', e => { e.preventDefault(); yap(girisForm.querySelector('button'), async () => {
+      anahtarYaz((await panelIste('giris', { sifre: girisForm.elements.sifre.value })).token);
+      girisForm.reset(); girisliMi(true); await panelListe();
+    }); });
+    programForm.addEventListener('submit', e => { e.preventDefault(); yap(programForm.querySelector('[type=submit]'), async () => {
+      await panelIste('program-kaydet', { id: String(Date.now()), ...Object.fromEntries(new FormData(programForm)) });
+      programForm.reset(); await panelListe(); return 'Konser/prova zamanı kaydedildi.';
+    }); });
+    document.getElementById('varsayilanBtn').addEventListener('click', e => {
+      if (confirm('Kayıtlı bütün zamanlar silinsin mi?')) yap(e.target, async () => {
+        for (const x of await vvApi('program')) await panelIste('program-sil', { id: x.id });
+        await panelListe(); return 'Varsayılan programa dönüldü.';
+      });
+    });
+
     // Gizli kısayol: logoya 5, en alttaki yazıya 5 dokunuş (sıra fark etmez, arada 30 saniye var)
     const tamam = {};
     for (const id of ['logoTetik', 'footerTetik']) {
@@ -197,7 +280,7 @@
         tik = an - son < 2000 ? tik + 1 : 1; son = an;
         if (tik < 5) return;
         tik = 0; tamam[id] = an;
-        if (an - (tamam.logoTetik || 0) < 30000 && an - (tamam.footerTetik || 0) < 30000) location.href = '/yonetimpanel';
+        if (an - (tamam.logoTetik || 0) < 30000 && an - (tamam.footerTetik || 0) < 30000) panelAc();
       });
     }
   </script>
