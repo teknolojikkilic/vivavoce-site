@@ -36,6 +36,15 @@ const imza = (method, key, tip) => {
 const TIP = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
 const MB = 1048576, sinirB = t => t.startsWith('video') ? 100 * MB : 10 * MB;
 const liste = async () => (await q("select id,tur,kaynak,baslik from medya where hazir order by id desc")).map(m => ({ ...m, kaynak: m.tur === 'youtube' ? m.kaynak : kok().origin + yol(m.kaynak) }));
+const istekKaydet = async (...d) => {
+  const k = randomBytes(24).toString('hex');
+  await q('insert into istek(ad,sanatci,sarki,bildirim) values($1,$2,$3,$4)', ...d, k);
+  // E-posta gitmezse istek yine panelde durur.
+  try {
+    const r = await fetch('https://vivavoce-bildirim.kozal4045.workers.dev', { method: 'POST', body: k, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) console.error('bildirim', r.status);
+  } catch (e) { console.error('bildirim', e); }
+};
 const acik = {
   durum: async () => ({ kurulu: !!(await ayar('sifre')) }),
   medya: liste,
@@ -44,9 +53,11 @@ const acik = {
     if (b.web) return { tamam: 1 };
     const so = s(b.sarki, 120); if (!so) dur(400, 'Şarkı adını yazın.');
     await sinir('istek', ip, 5, 300, 60);
-    await q('insert into istek(ad,sanatci,sarki) values($1,$2,$3)', s(b.ad, 60), s(b.sanatci, 80), so);
+    await istekKaydet(s(b.ad, 60), s(b.sanatci, 80), so);
     return { tamam: 1 };
   },
+  // bildirim.mjs (Cloudflare Worker) tek kullanımlık kodla isteği buradan okur, sonra e-posta atar.
+  bildirim: async b => (await q('update istek set bildirim=null where bildirim=$1 returning ad,sanatci,sarki', s(b.k, 60) || '-'))[0] ?? dur(404, 'Bulunamadı.'),
   kur: async (b, ip) => {
     await sinir('giris', ip, 10, 60, 15);
     const p = sifre(b.sifre), k = await ayar('kurulum');
