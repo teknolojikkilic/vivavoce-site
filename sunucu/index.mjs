@@ -39,6 +39,7 @@ const liste = async () => (await q("select id,tur,kaynak,baslik from medya where
 const acik = {
   durum: async () => ({ kurulu: !!(await ayar('sifre')) }),
   medya: liste,
+  program: () => q('select id,tur,baslik,tarih from program order by zaman desc limit 50'),
   istek: async (b, ip) => {
     if (b.web) return { tamam: 1 };
     const so = s(b.sarki, 120); if (!so) dur(400, 'Şarkı adını yazın.');
@@ -95,6 +96,11 @@ const gizli = {
     await q('delete from medya where id=$1', +b.id); return { tamam: 1 };
   },
   'medya-duzenle': async b => { await q('update medya set baslik=$2 where id=$1', +b.id, s(b.baslik, 100)); return { tamam: 1 }; },
+  'program-kaydet': async b => {
+    const id = s(b.id, 20), ad = s(b.baslik, 80), t = s(b.tarih, 60); if (!id || !ad || !t) dur(400, 'Etkinlik adını ve tarihini yazın.');
+    await q('insert into program(id,tur,baslik,tarih) values($1,$2,$3,$4) on conflict(id) do update set tur=$2,baslik=$3,tarih=$4', id, b.tur === 'Prova' ? 'Prova' : 'Konser', ad, t); return { tamam: 1 };
+  },
+  'program-sil': async b => { await q('delete from program where id=$1', s(b.id, 20)); return { tamam: 1 }; },
   cikis: async (b, ip, t) => { await q('delete from oturum where ozet=$1', t); return { tamam: 1 }; }
 };
 const isle = async r => {

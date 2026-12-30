@@ -58,17 +58,16 @@ progress{width:100%;margin-bottom:1rem;accent-color:var(--v)}
   <label>Tarih / saat<input name="tarih" required maxlength="60" placeholder="Örn. 18 Nisan 19:30"></label>
   <div class="aksiyon-satir">
     <button type="submit">Zamanı kaydet</button>
-    <button type="button" class="g" id="progVarsayilan">Varsayılana dön</button>
   </div>
 </form>
-<p class="not">Sunucuda program ucu yoksa değişiklikler bu tarayıcıda (localStorage) saklanır.</p>
+<p class="not">Kaydettiğin zamanlar sitede herkese görünür.</p>
 <h2>Kayıtlı zamanlar</h2><div id="programl"></div>
 </section>
 <section id="s-sifre" hidden><h2>Şifreyi değiştir</h2><form id="sf" class="kutu"><label>Şu anki şifre<input name="eski" type="password" required autocomplete="current-password"></label><label>Yeni şifre (en az 8 karakter)<input name="yeni" type="password" required minlength="8" maxlength="200" autocomplete="new-password"></label><label>Yeni şifre tekrar<input name="tekrar" type="password" required autocomplete="new-password"></label><button>Değiştir</button></form><p class="not">Değiştirince diğer cihazlardaki oturumlar kapanır.</p></section>
 </div></main>
 <script src="/api.js"></script>
 <script>
-const $=i=>document.getElementById(i),A='vv_panel',P_KEY='vv_program_v1';let tk='';try{tk=localStorage[A]||''}catch{}
+const $=i=>document.getElementById(i),A='vv_panel';let tk='';try{tk=localStorage[A]||''}catch{}
 const tut=t=>{tk=t;try{t?localStorage[A]=t:localStorage.removeItem(A)}catch{}};
 let zm;const de=(m,k)=>{const e=$('mesaj');e.textContent=m;e.className=k?'kotu':'';e.hidden=false;clearTimeout(zm);zm=setTimeout(()=>e.hidden=true,k?7000:3500)};
 const iste=async(p,b)=>{try{return await vvApi(p,b,tk)}catch(e){if(e.kod===401&&p!=='giris'){tut('');ekran('giris')}throw e}};
@@ -79,14 +78,6 @@ const dugme=(x,is)=>{const b=el('button',x,'g');b.type='button';b.onclick=async(
 const ayni=(a,b)=>{if(a.value!==b.value)throw Error('İki şifre aynı değil.')};
 const ac=async()=>{await istekler();ekran('panel')};
 
-const VARSAYILAN_PROGRAM=[
-  {id:'p1',tur:'Konser',baslik:'Sıradaki Konser',tarih:'Tarih eklenecek'},
-  {id:'p2',tur:'Prova',baslik:'Hafta İçi Prova',tarih:'Tarih eklenecek'},
-  {id:'p3',tur:'Prova',baslik:'Cumartesi Prova',tarih:'Tarih eklenecek'}
-];
-const yerelProgOku=()=>{try{const d=JSON.parse(localStorage.getItem(P_KEY));return Array.isArray(d)&&d.length?d:VARSAYILAN_PROGRAM.slice()}catch{return VARSAYILAN_PROGRAM.slice()}};
-const yerelProgYaz=l=>{try{localStorage.setItem(P_KEY,JSON.stringify(l))}catch{}};
-
 const istekler=async()=>{const l=await iste('istekler'),y=l.filter(i=>!i.okundu).length;document.querySelector('[data-s=istekler]').textContent='Şarkı istekleri'+(y?' ('+y+' yeni)':'');
 $('istekl').replaceChildren(...(l.length?l.map(i=>{const r=el('div',null,'satir'+(i.okundu?'':' yeni')),t=el('div');t.append(el('b',i.sarki),el('small',[i.sanatci,i.ad&&'İsteyen: '+i.ad,new Date(i.zaman).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})].filter(Boolean).join(' · ')));
 const d=el('div',null,'d');d.append(dugme(i.okundu?'Yeni yap':'Okundu',async()=>{await iste('istek-okundu',{id:i.id,okundu:!i.okundu});await istekler()}),dugme('Sil',async()=>{if(confirm('Bu istek silinsin mi?')){await iste('istek-sil',{id:i.id});await istekler()}}));r.append(t,d);return r}):[el('p','Henüz istek yok. Sitedeki formdan gelenler burada görünecek.')]))};
@@ -95,9 +86,7 @@ const medya=async()=>{const l=await iste('medya');$('medyal').replaceChildren(..
 const t=el('div');t.append(el('b',m.baslik||'(adsız)'),el('small',{youtube:'YouTube',video:'Yüklenen video',foto:'Fotoğraf'}[m.tur]));const d=el('div',null,'d');d.append(dugme('Adını değiştir',async()=>{const y=prompt('Yeni adı:',m.baslik);if(y!==null){await iste('medya-duzenle',{id:m.id,baslik:y});await medya()}}),dugme('Sil',async()=>{if(confirm('Siteden silinsin mi? Geri alınamaz.')){await iste('medya-sil',{id:m.id});await medya();de('Silindi.')}}));r.append(o,t,d);return r}):[el('p','Panelden eklenmiş bir şey yok.')]))};
 
 const programYukle=async()=>{
-  let l;
-  try{const r=await iste('program');l=Array.isArray(r)?r:yerelProgOku();yerelProgYaz(l)}
-  catch{l=yerelProgOku()}
+  const l=await iste('program');
   $('programl').replaceChildren(...(l.length?l.map((item,idx)=>{
     const r=el('div',null,'satir'),t=el('div'),roz=el('span',item.tur||'Konser','rozet');
     t.append(roz,el('b',item.baslik||'(adsız)'),el('small',item.tarih||'Tarih belirtilmedi'));
@@ -107,14 +96,12 @@ const programYukle=async()=>{
         const yeniTarih=prompt('Yeni tarih / saat:',item.tarih||'');
         if(yeniTarih===null)return;
         const guncel={...item,tarih:yeniTarih.trim()||item.tarih};
-        try{await iste('program-kaydet',guncel)}
-        catch{const k=yerelProgOku();k[idx]=guncel;yerelProgYaz(k)}
+        await iste('program-kaydet',guncel);
         await programYukle();de('Zaman güncellendi.')
       }),
       dugme('Sil',async()=>{
         if(!confirm('Bu zaman silinsin mi?'))return;
-        try{await iste('program-sil',{id:item.id})}
-        catch{const k=yerelProgOku().filter((_,i)=>i!==idx);yerelProgYaz(k.length?k:VARSAYILAN_PROGRAM)}
+        await iste('program-sil',{id:item.id});
         await programYukle();de('Silindi.')
       })
     );
@@ -132,16 +119,9 @@ form('yk',async(f,o)=>{const i=$('ilerleme');i.value=0;i.hidden=false;try{const 
 
 form('progForm',async(f,o)=>{
   const kayit={id:String(Date.now()),tur:f.tur.value,baslik:f.baslik.value.trim(),tarih:f.tarih.value.trim()};
-  try{await iste('program-kaydet',kayit)}
-  catch{const l=yerelProgOku();l.unshift(kayit);yerelProgYaz(l.slice(0,30))}
+  await iste('program-kaydet',kayit);
   o.reset();await programYukle();de('Zaman kaydedildi.')
 });
-$('progVarsayilan').onclick=async()=>{
-  if(!confirm('Varsayılan program listesine dönülsün mü?'))return;
-  yerelProgYaz(VARSAYILAN_PROGRAM);
-  await programYukle();de('Varsayılan program yüklendi.')
-};
-
 document.querySelectorAll('nav button').forEach(b=>b.onclick=async()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));for(const s of['istekler','medya','program','sifre'])$('s-'+s).hidden=s!==b.dataset.s;try{if(b.dataset.s==='medya')await medya();if(b.dataset.s==='istekler')await istekler();if(b.dataset.s==='program')await programYukle()}catch(e){de(e.message,1)}});
 $('cikis').onclick=async()=>{await iste('cikis').catch(()=>{});tut('');ekran('giris')};
 (async()=>{try{if(tk)return await ac();ekran((await iste('durum')).kurulu?'giris':'kur')}catch(e){if(e.kod!==401){$('bekle').textContent=e.message+' Sayfayı yenile.'}}})();
